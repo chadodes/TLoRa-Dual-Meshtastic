@@ -17,7 +17,8 @@ parked in reset. See "Stage 2: radio select + LED feedback" below.
 4b66e50), factory image `tlora-dual-meshtastic-2.8.3-stage2.factory.bin`,
 2,120,208 B, SHA256
 `768e8441a15e81ccbb571e19b5f5b08dcd6357a30e814edac9a65a5db927b73f`
-(flash 84.7% of the app partition). Hardware test pending.
+(flash 84.7% of the app partition). **Stage 2 hardware verified
+2026-11-29** — see Progress.
 Stage 1 (2,119,696 B, SHA256 `8b0ed37f…e42393b`) was **hardware verified
 2026-11-29** — see Progress.
 
@@ -42,10 +43,17 @@ Stage 1 (2,119,696 B, SHA256 `8b0ed37f…e42393b`) was **hardware verified
   antenna), toggled by a BOOT-button hold and persisted in NVS,
   mirroring how the MeshCore port switches transports. Live
   mid-session swapping is out of scope: Meshtastic creates one radio
-  interface at startup from compile-time pins. Hardware test pending:
-  flash (no erase — see Flash), confirm the white boot blinks and TX/RX
-  flashes on Radio 1, then BOOT-hold to Radio 2 (amber blinks) and
-  repeat the over-the-air check on the outdoor antenna.
+  interface at startup from compile-time pins.
+- **2026-11-29 — Stage 2 hardware verified.** No-erase upgrade from
+  Stage 1 preserved node identity, Wi-Fi settings, and the node DB.
+  Boot 1 on Radio 1: clean LR1121 init, nodeinfo TX completed and
+  rebroadcast heard. A 2 s BOOT hold wrote the new selection to NVS and
+  rebooted the board; boot 2 came up on Radio 2 and a public-channel
+  message TX-completed (1009 ms) and was rebroadcast by two other
+  nodes (implicit ACK), followed by more clean TX/RX including a PKI
+  DM with a real ACK. LED language confirmed on the bench: white ×3 =
+  Radio 1 boot, amber ×3 = Radio 2, red flash on TX, green flash on
+  RX. No radio errors (-20/-707) in either boot.
 
 ## Layout
 
