@@ -1,0 +1,1 @@
+{"builds":[{"chipFamily":"ESP32","parts":[{"offset":0,"path":"tlora-dual-meshtastic-2.8.3-stage2.factory.bin"}]}],"name":"Meshtastic for T-LoRa Dual","new_install_improv_wait_time":0,"new_install_prompt_erase":true,"version":"2.8.3-stage2"}
