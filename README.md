@@ -125,3 +125,15 @@ the Meshtastic phone app (this node speaks Meshtastic, not MeshCore).
 Upgrading within Meshtastic (Stage 1 → Stage 2) needs **no erase**: a
 plain `write_flash 0x0` of the factory image keeps the node's identity
 and settings, and the radio selection defaults to Radio 1 on first boot.
+
+## Support this project
+
+This is a spare-time hobby project: one board, one bench, and a lot of
+serial logs. If the firmware or the notes here saved you time — or you
+just enjoy seeing oddball hardware get proper mesh support — you can
+sponsor the work:
+
+**[Sponsor @chadodes on GitHub Sponsors](https://github.com/sponsors/chadodes)**
+
+Entirely optional, no strings attached — everything here stays free
+either way. Bench reports from your own board are worth just as much.
