@@ -1,0 +1,18 @@
+diff --git a/src/mesh/RadioInterface.cpp b/src/mesh/RadioInterface.cpp
+index 9172406..19c8a31 100644
+--- a/src/mesh/RadioInterface.cpp
++++ b/src/mesh/RadioInterface.cpp
+@@ -627,8 +627,13 @@ std::unique_ptr<RadioInterface> initLoRa()
+ 
+ #if defined(USE_LR1121) && RADIOLIB_EXCLUDE_LR11X0 != 1
+     if (!rIf) {
++#ifdef TLORA_DUAL_RADIO_SELECT
++        rIf = std::unique_ptr<LR1121Interface>(
++            new LR1121Interface(loraHal, tloraDualCsPin, tloraDualIrqPin, tloraDualRstPin, tloraDualBusyPin));
++#else
+         rIf = std::unique_ptr<LR1121Interface>(
+             new LR1121Interface(loraHal, LR1121_SPI_NSS_PIN, LR1121_IRQ_PIN, LR1121_NRESET_PIN, LR1121_BUSY_PIN));
++#endif
+         if (!rIf->init()) {
+             LOG_WARN("No LR1121 radio");
+             rIf = nullptr;

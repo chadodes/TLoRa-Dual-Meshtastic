@@ -9,14 +9,17 @@ on 2026-11-28.
 > **MeshCore version of this project:**
 > https://github.com/chadodes/lilygo-dual-mesh
 
-**Stage 1 (current): single radio.** Radio 1 only; Radio 2 is parked in reset.
-Stage 2 (planned): boot-time radio select for indoor/outdoor antennas.
+**Stage 2 (current): boot-time radio select + LED feedback.** Either radio
+can be active (Radio 1 = indoor antenna, Radio 2 = outdoor); the other is
+parked in reset. See "Stage 2: radio select + LED feedback" below.
 
-**First build succeeded 2026-11-29** — Meshtastic 2.8.3 (develop @ 4b66e50),
-factory image `tlora-dual-meshtastic-2.8.3.factory.bin`, 2,119,696 B,
-SHA256 `8b0ed37f78e70cc3008dc171be136b79a099f4e6506701254e35adae7e42393b`
-(flash 84.7% of the app partition). **Hardware verified 2026-11-29** —
-see Progress.
+**Stage 2 build succeeded 2026-11-29** — Meshtastic 2.8.3 (develop @
+4b66e50), factory image `tlora-dual-meshtastic-2.8.3-stage2.factory.bin`,
+2,120,208 B, SHA256
+`768e8441a15e81ccbb571e19b5f5b08dcd6357a30e814edac9a65a5db927b73f`
+(flash 84.7% of the app partition). Hardware test pending.
+Stage 1 (2,119,696 B, SHA256 `8b0ed37f…e42393b`) was **hardware verified
+2026-11-29** — see Progress.
 
 ## Progress
 
@@ -34,21 +37,24 @@ see Progress.
   The two brownout resets in the test logs are a power-down artifact —
   they happen when the bench PSU is unplugged and the board runs
   briefly on its capacitors — not an in-operation fault.
-- **Stage 2 (in progress):** LED feedback baked into the variant, and
+- **Stage 2 built 2026-11-29:** LED feedback baked into the variant, and
   boot-time radio select — Radio 1 (indoor antenna) / Radio 2 (outdoor
   antenna), toggled by a BOOT-button hold and persisted in NVS,
   mirroring how the MeshCore port switches transports. Live
   mid-session swapping is out of scope: Meshtastic creates one radio
-  interface at startup from compile-time pins.
+  interface at startup from compile-time pins. Hardware test pending:
+  flash (no erase — see Flash), confirm the white boot blinks and TX/RX
+  flashes on Radio 1, then BOOT-hold to Radio 2 (amber blinks) and
+  repeat the over-the-air check on the outdoor antenna.
 
 ## Layout
 
 - `variants/esp32/tlora-dual/` — the Meshtastic variant. Copy into a
   meshtastic/firmware checkout at the same path.
-- `patches/lr11x0interface-tlora-dual.patch` — two small, define-guarded
-  patches to `src/mesh/LR11x0Interface.cpp`. Apply with `git apply`.
-  No other board is affected: both are inert unless the variant's defines
-  are set.
+- `patches/` — small, define-guarded patches to three upstream files
+  (`LR11x0Interface.cpp`, `RadioInterface.cpp`, `RadioLibInterface.cpp`).
+  Apply with `git apply`. No other board is affected: every hunk is inert
+  unless the variant's defines are set.
 
 Built against meshtastic/firmware `develop` @ `4b66e50` (2026-11-29).
 
@@ -69,8 +75,10 @@ Built against meshtastic/firmware `develop` @ `4b66e50` (2026-11-29).
    FEM hangs off ESP32 GPIOs (TX1 14, RX1 10). The patch drives them at
    the points that bracket TX/RX (`configHardwareForSend`,
    `startReceive`, and the post-TX re-arm path), under
-   `LR11X0_FEM_TX_PIN` / `LR11X0_FEM_RX_PIN`. Radio 2's RX line is
-   GPIO 9 — an ESP32-PICO-D4 flash pin — and is never driven.
+   `LR11X0_FEM_TX_PIN` / `LR11X0_FEM_RX_PIN`. Radio 2's FEM TX line is
+   GPIO 15; its RX line is GPIO 9 — an ESP32-PICO-D4 flash pin — and is
+   never driven (the MeshCore bench work proved Radio 2 passes traffic
+   both ways with that line floating).
 
 Other variant facts: TCXO 1.6 V on DIO3, shared SPI (SCK 25, MOSI 32,
 MISO 33), Radio 1 CS 27 / DIO9 37 / RST 26 / BUSY 36, status LED is a
@@ -83,9 +91,29 @@ GPIO 0, registered as `PRIVATE_HW` (255).
 git clone https://github.com/meshtastic/firmware
 cd firmware
 cp -r /path/to/this/repo/variants/esp32/tlora-dual variants/esp32/
-git apply /path/to/this/repo/patches/lr11x0interface-tlora-dual.patch
+git apply /path/to/this/repo/patches/*.patch
 pio run -e tlora-dual
 ```
+
+## Stage 2: radio select + LED feedback
+
+Stage 2 selects the radio at boot. The choice lives in NVS
+(`tlora`/`radio`, default Radio 1) and the unselected radio is parked in
+reset, exactly as Radio 2 was in Stage 1.
+
+- **Switch radios:** hold the BOOT button for ~2 seconds. The LED blinks
+  the new radio's colour three times and the node reboots onto it.
+- **Boot indication:** three blinks at power-up — **white = Radio 1**
+  (indoor antenna), **amber = Radio 2** (outdoor antenna).
+- **Activity:** red flash on transmit, green flash on receive.
+
+Under the hood the variant exports the selected radio's pin set as
+globals; `RadioInterface.cpp` passes them to the LR1121 constructor in
+place of the compile-time macros, the FEM helpers use the matching
+front-end pins (Radio 2's RX line is the 0xFF "not wired" sentinel), and
+`RadioLibInterface` calls the variant's LED hook when a packet lands.
+Live mid-session swapping remains out of scope — Meshtastic builds one
+radio interface at startup.
 
 ## Flash
 
@@ -93,3 +121,7 @@ Switching firmware families (MeshCore ↔ Meshtastic) needs a **full erase
 first** — partition layouts and settings storage differ. Flash the merged
 factory image at 0x0 with esptool, antennas attached. First test peer is
 the Meshtastic phone app (this node speaks Meshtastic, not MeshCore).
+
+Upgrading within Meshtastic (Stage 1 → Stage 2) needs **no erase**: a
+plain `write_flash 0x0` of the factory image keeps the node's identity
+and settings, and the radio selection defaults to Radio 1 on first boot.

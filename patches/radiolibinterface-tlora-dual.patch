@@ -1,0 +1,14 @@
+diff --git a/src/mesh/RadioLibInterface.cpp b/src/mesh/RadioLibInterface.cpp
+index 8d4b17c..dc12462 100644
+--- a/src/mesh/RadioLibInterface.cpp
++++ b/src/mesh/RadioLibInterface.cpp
+@@ -886,6 +886,9 @@ static bool readDataLeftIrqFlags(int16_t state)
+ 
+ void RadioLibInterface::handleReceiveInterrupt(const CapturedRxInfo *captured)
+ {
++#ifdef TLORA_DUAL_RADIO_SELECT
++    tloraDualLedRx();
++#endif
+     const bool wasCadHandoff = cadHandoffRxStart != 0;
+     cadHandoffRxStart = 0; // this RX ends the wait either way; the outcome is logged below
+     preambleHoldStart = 0; // likewise the reception a held preamble announced

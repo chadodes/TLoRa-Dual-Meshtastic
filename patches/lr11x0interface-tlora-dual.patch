@@ -1,8 +1,8 @@
 diff --git a/src/mesh/LR11x0Interface.cpp b/src/mesh/LR11x0Interface.cpp
-index 17b4dc1..71072a6 100644
+index 17b4dc1..f8a61a0 100644
 --- a/src/mesh/LR11x0Interface.cpp
 +++ b/src/mesh/LR11x0Interface.cpp
-@@ -143,12 +143,32 @@ LR11x0Interface<T>::LR11x0Interface(LockingArduinoHal *hal, RADIOLIB_PIN_TYPE cs
+@@ -143,12 +143,50 @@ LR11x0Interface<T>::LR11x0Interface(LockingArduinoHal *hal, RADIOLIB_PIN_TYPE cs
  /// Initialise the Driver transport hardware and software.
  /// Make sure the Driver is properly configured before calling init().
  /// \return true if initialisation succeeded.
@@ -11,13 +11,25 @@ index 17b4dc1..71072a6 100644
 +// rf-switch outputs (e.g. the AT2401 on the LilyGO T-LoRa Dual).
 +static void lr11x0FemTx()
 +{
++#ifdef TLORA_DUAL_RADIO_SELECT
++    if (tloraDualFemRxPin != 0xFF)
++        digitalWrite(tloraDualFemRxPin, LOW);
++    digitalWrite(tloraDualFemTxPin, HIGH);
++#else
 +    digitalWrite(LR11X0_FEM_RX_PIN, LOW);
 +    digitalWrite(LR11X0_FEM_TX_PIN, HIGH);
++#endif
 +}
 +static void lr11x0FemRx()
 +{
++#ifdef TLORA_DUAL_RADIO_SELECT
++    digitalWrite(tloraDualFemTxPin, LOW);
++    if (tloraDualFemRxPin != 0xFF)
++        digitalWrite(tloraDualFemRxPin, HIGH);
++#else
 +    digitalWrite(LR11X0_FEM_TX_PIN, LOW);
 +    digitalWrite(LR11X0_FEM_RX_PIN, HIGH);
++#endif
 +}
 +#endif
 +
@@ -28,14 +40,20 @@ index 17b4dc1..71072a6 100644
      digitalWrite(LR11X0_POWER_EN, HIGH);
  #endif
 +#ifdef LR11X0_FEM_TX_PIN
++#ifdef TLORA_DUAL_RADIO_SELECT
++    pinMode(tloraDualFemTxPin, OUTPUT);
++    if (tloraDualFemRxPin != 0xFF)
++        pinMode(tloraDualFemRxPin, OUTPUT);
++#else
 +    pinMode(LR11X0_FEM_TX_PIN, OUTPUT);
 +    pinMode(LR11X0_FEM_RX_PIN, OUTPUT);
++#endif
 +    lr11x0FemRx();
 +#endif
  
      // An explicit Vref always wins; TCXO_OPTIONAL only supplies a default for boards that declare a
      // TCXO may be fitted without saying at what voltage. Both may appear in the same variant file.
-@@ -320,7 +340,11 @@ template <typename T> bool LR11x0Interface<T>::init()
+@@ -320,7 +358,11 @@ template <typename T> bool LR11x0Interface<T>::init()
  
      // FIXME: May want to set depending on a definition, currently all LR1110 variant files use the DC-DC regulator option
      if (res == RADIOLIB_ERR_NONE)
@@ -47,7 +65,7 @@ index 17b4dc1..71072a6 100644
  
  #ifdef LR11X0_DIO_AS_RF_SWITCH
      bool dioAsRfSwitch = true;
-@@ -451,7 +475,11 @@ template <typename T> bool LR11x0Interface<T>::reinitChip()
+@@ -451,7 +493,11 @@ template <typename T> bool LR11x0Interface<T>::reinitChip()
          res = lora.setCRC(2);
      }
      if (res == RADIOLIB_ERR_NONE)
@@ -59,17 +77,20 @@ index 17b4dc1..71072a6 100644
  
  #ifdef LR11X0_DIO_AS_RF_SWITCH
      bool dioAsRfSwitch = true;
-@@ -564,6 +592,9 @@ template <typename T> void LR11x0Interface<T>::configHardwareForSend()
+@@ -564,6 +610,12 @@ template <typename T> void LR11x0Interface<T>::configHardwareForSend()
      rxArmedBeforeTxDone = false;
  #endif
      RadioLibInterface::configHardwareForSend();
 +#ifdef LR11X0_FEM_TX_PIN
 +    lr11x0FemTx();
 +#endif
++#ifdef TLORA_DUAL_RADIO_SELECT
++    tloraDualLedTx();
++#endif
  }
  
  // For power draw measurements, helpful to force radio to stay sleeping
-@@ -574,6 +605,9 @@ template <typename T> void LR11x0Interface<T>::startReceive()
+@@ -574,6 +626,9 @@ template <typename T> void LR11x0Interface<T>::startReceive()
  #ifdef SLEEP_ONLY
      sleep();
  #else
@@ -79,7 +100,7 @@ index 17b4dc1..71072a6 100644
  
      int16_t err = trySetStandby();
  
-@@ -672,6 +706,9 @@ template <typename T> void LR11x0Interface<T>::rearmReceiveFromTask()
+@@ -672,6 +727,9 @@ template <typename T> void LR11x0Interface<T>::rearmReceiveFromTask()
      if (rearmState != REARM_PENDING)
          return;
      // What startReceive() sends, less the standby: after TX_DONE the chip has already fallen back to standby.

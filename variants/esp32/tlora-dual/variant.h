@@ -33,6 +33,14 @@
 #define LR11X0_FEM_TX_PIN 14
 #define LR11X0_FEM_RX_PIN 10
 
+// Stage 2: boot-time radio select. The LR1121/FEM pins are the variant.cpp
+// globals below (chosen from NVS), not the macros above; LED hooks flash TX/RX.
+#define TLORA_DUAL_RADIO_SELECT
+#include <stdint.h>
+extern uint8_t tloraDualCsPin, tloraDualIrqPin, tloraDualRstPin, tloraDualBusyPin, tloraDualFemTxPin, tloraDualFemRxPin;
+void tloraDualLedTx();
+void tloraDualLedRx();
+
 // BOOT button (also the download-mode strap, released by the time firmware runs)
 #define BUTTON_PIN 0
 
