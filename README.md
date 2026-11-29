@@ -14,6 +14,21 @@ factory image `tlora-dual-meshtastic-2.8.3.factory.bin`, 2,119,696 B,
 SHA256 `8b0ed37f78e70cc3008dc171be136b79a099f4e6506701254e35adae7e42393b`
 (flash 84.7% of the app partition). Hardware test pending.
 
+## Progress
+
+- **2026-11-29** — Variant and driver patches authored against
+  meshtastic/firmware `develop`; first build green (above); this repo
+  published with the variant, the patch file, and these notes.
+- **Next:** flash the factory image (full erase first — see below) and
+  verify over the air with the Meshtastic phone app: clean TX is the
+  moment of truth for the LDO patch, since the stock driver receives
+  fine on this board but can never finish a transmission.
+- **Stage 2 (planned, after Stage 1 verifies):** boot-time radio
+  select — Radio 1 (indoor antenna) / Radio 2 (outdoor antenna),
+  chosen via NVS/BOOT button with a reboot, mirroring how the MeshCore
+  port switches. Live mid-session swapping is out of scope: Meshtastic
+  creates one radio interface at startup from compile-time pins.
+
 ## Layout
 
 - `variants/esp32/tlora-dual/` — the Meshtastic variant. Copy into a
