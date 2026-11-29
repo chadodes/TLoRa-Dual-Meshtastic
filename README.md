@@ -15,22 +15,31 @@ Stage 2 (planned): boot-time radio select for indoor/outdoor antennas.
 **First build succeeded 2026-11-29** — Meshtastic 2.8.3 (develop @ 4b66e50),
 factory image `tlora-dual-meshtastic-2.8.3.factory.bin`, 2,119,696 B,
 SHA256 `8b0ed37f78e70cc3008dc171be136b79a099f4e6506701254e35adae7e42393b`
-(flash 84.7% of the app partition). Hardware test pending.
+(flash 84.7% of the app partition). **Hardware verified 2026-11-29** —
+see Progress.
 
 ## Progress
 
 - **2026-11-29** — Variant and driver patches authored against
   meshtastic/firmware `develop`; first build green (above); this repo
   published with the variant, the patch file, and these notes.
-- **Next:** flash the factory image (full erase first — see below) and
-  verify over the air with the Meshtastic phone app: clean TX is the
-  moment of truth for the LDO patch, since the stock driver receives
-  fine on this board but can never finish a transmission.
-- **Stage 2 (planned, after Stage 1 verifies):** boot-time radio
-  select — Radio 1 (indoor antenna) / Radio 2 (outdoor antenna),
-  chosen via NVS/BOOT button with a reboot, mirroring how the MeshCore
-  port switches. Live mid-session swapping is out of scope: Meshtastic
-  creates one radio interface at startup from compile-time pins.
+- **2026-11-29 — hardware verified.** Flashed after a full erase; clean
+  LR1121 init (TCXO 1.6 V, TX 22 dBm HP PA). The node's first nodeinfo
+  transmission **completed** (705 ms) — the exact operation the stock
+  driver can never finish on this board, so the LDO patch is proven on
+  real hardware. Two-way traffic with an existing node (SolRak) on
+  LongFast (906.875 MHz): our broadcast was rebroadcast back to us and
+  ACKed (SNR 11.25, RSSI −65), and the other node's nodeinfo was
+  received cleanly (SNR 7.5). Region US, node name "TLora-Dual".
+  The two brownout resets in the test logs are a power-down artifact —
+  they happen when the bench PSU is unplugged and the board runs
+  briefly on its capacitors — not an in-operation fault.
+- **Stage 2 (in progress):** LED feedback baked into the variant, and
+  boot-time radio select — Radio 1 (indoor antenna) / Radio 2 (outdoor
+  antenna), toggled by a BOOT-button hold and persisted in NVS,
+  mirroring how the MeshCore port switches transports. Live
+  mid-session swapping is out of scope: Meshtastic creates one radio
+  interface at startup from compile-time pins.
 
 ## Layout
 
