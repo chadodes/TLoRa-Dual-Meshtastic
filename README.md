@@ -6,6 +6,9 @@ board with two LR1121 radios on one SPI bus. Sibling project to
 port of the same board); the hardware findings below were bench-proven there
 on 2026-11-28.
 
+> **MeshCore version of this project:**
+> https://github.com/chadodes/lilygo-dual-mesh
+
 **Stage 1 (current): single radio.** Radio 1 only; Radio 2 is parked in reset.
 Stage 2 (planned): boot-time radio select for indoor/outdoor antennas.
 
