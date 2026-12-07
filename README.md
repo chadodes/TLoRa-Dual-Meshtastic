@@ -25,6 +25,12 @@ the other is parked in reset. Stage 2 was built and hardware-verified
 
 ## The board
 
+![T-LoRa Dual — front and back](images/tlora-dual-front-back.jpg)
+
+![T-LoRa Dual pinout](images/tlora-dual-pinout.jpg)
+
+**Get the board:** [T-LoRa Dual at LilyGO](https://www.lilygo.cc/3cbm9h) — *affiliate link: buying through it supports this project at no extra cost to you.* Images: LilyGO.
+
 | | |
 |---|---|
 | Board | LILYGO T-LoRa Dual (T-ELRS), variant **915 MHz [H757-03]** (order LILYGO-95460) |
@@ -197,3 +203,4 @@ you can sponsor the work:
 
 Entirely optional, no strings attached — everything here stays free
 either way. Bench reports from your own board are worth just as much.
+
